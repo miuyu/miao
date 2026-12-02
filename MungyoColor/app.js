@@ -11,11 +11,10 @@ document.addEventListener('DOMContentLoaded', () => {
   } = window.MUNGYO_DATA;
 
   const state = {
-    selectedSet: 120,          // 48 | 72 | 120
+    selectedSet: 48,           // 48 | 72 | 120
     activeView: 'swatches',    // 'swatches' | 'recipes'
     selectedFamily: 'all',
     selectedRecipeCat: '全部主題',
-    onlyCompatibleRecipes: false,
     searchQuery: ''
   };
 
@@ -106,8 +105,12 @@ document.addEventListener('DOMContentLoaded', () => {
     return [...new Set(missing)];
   }
 
+  function getRecipesInSet(setSize) {
+    return MIXING_RECIPES.filter(r => getMissingCodesForRecipe(r, setSize).length === 0);
+  }
+
   function getRecipesUsingColor(code) {
-    return MIXING_RECIPES.filter(r => getRecipeAllCodes(r).includes(code));
+    return getRecipesInSet(state.selectedSet).filter(r => getRecipeAllCodes(r).includes(code));
   }
 
   function getFamilyLabel(familyId) {
@@ -135,11 +138,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getFilteredRecipes() {
     const q = state.searchQuery.trim().toLowerCase();
-    return MIXING_RECIPES.filter(r => {
+    return getRecipesInSet(state.selectedSet).filter(r => {
       if (state.selectedRecipeCat !== '全部主題' && r.category !== state.selectedRecipeCat) {
-        return false;
-      }
-      if (state.onlyCompatibleRecipes && getMissingCodesForRecipe(r, state.selectedSet).length > 0) {
         return false;
       }
       if (!q) return true;
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================= 渲染函式 =================
   function renderTabCounts() {
     swatchTabCount.textContent = getColorsInSet(state.selectedSet).length;
-    recipeTabCount.textContent = MIXING_RECIPES.length;
+    recipeTabCount.textContent = getRecipesInSet(state.selectedSet).length;
   }
 
   function renderFilterBar() {
@@ -186,10 +186,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <span>目前顯示 <strong>${shownCount}</strong> / ${setColors.length} 色（MOPV ${state.selectedSet} 色組）</span>
       `;
     } else {
+      const setRecipes = getRecipesInSet(state.selectedSet);
       filterPills.innerHTML = RECIPE_CATEGORIES.map(cat => {
         const count = cat === '全部主題'
-          ? MIXING_RECIPES.length
-          : MIXING_RECIPES.filter(r => r.category === cat).length;
+          ? setRecipes.length
+          : setRecipes.filter(r => r.category === cat).length;
         const activeClass = state.selectedRecipeCat === cat ? 'active' : '';
         return `
           <button type="button" class="filter-pill ${activeClass}" data-rcat="${escapeHtml(cat)}">
@@ -200,22 +201,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }).join('');
 
       const shownRecipes = getFilteredRecipes().length;
-      const checkedAttr = state.onlyCompatibleRecipes ? 'checked' : '';
       filterMeta.innerHTML = `
-        <label class="toggle-label">
-          <input type="checkbox" id="compatibleToggle" ${checkedAttr} />
-          僅顯示 ${state.selectedSet} 色可直接調配
-        </label>
-        <span>共 <strong>${shownRecipes}</strong> 組配方</span>
+        <span>目前顯示 <strong>${shownRecipes}</strong> / ${setRecipes.length} 組配方（MOPV ${state.selectedSet} 色組）</span>
       `;
-
-      const toggle = document.getElementById('compatibleToggle');
-      if (toggle) {
-        toggle.addEventListener('change', e => {
-          state.onlyCompatibleRecipes = e.target.checked;
-          renderAll();
-        });
-      }
     }
   }
 
@@ -282,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
       contentArea.innerHTML = `
         <div class="empty-state">
           <h3>找不到符合條件的混色配方</h3>
-          <p>可嘗試關閉「僅顯示目前套組可直接調配」或更換搜尋關鍵字。</p>
+          <p>可嘗試切換上方 72 色／120 色套組，或重設主題與搜尋關鍵字。</p>
           <button type="button" class="btn-reset" id="resetFiltersBtn">重設篩選條件</button>
         </div>
       `;
@@ -293,11 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
     contentArea.innerHTML = `
       <div class="recipe-grid">
         ${recipes.map(r => {
-          const missing = getMissingCodesForRecipe(r, state.selectedSet);
-          const isReady = missing.length === 0;
-          const statusHtml = isReady
-            ? `<span class="recipe-status ready">✓ ${state.selectedSet}色完整支援</span>`
-            : `<span class="recipe-status partial">需 ${r.minSet}色（內附替代色）</span>`;
+          const statusHtml = `<span class="recipe-status ready">✓ ${r.minSet}色起適用</span>`;
 
           return `
             <article class="recipe-card">
@@ -340,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 <div class="recipe-footer">
                   <span style="font-size:0.78rem;color:var(--text-muted);">共 ${r.steps.length} 步揉壓順序</span>
-                  <button type="button" class="btn-detail" data-open-recipe="${r.id}">查看完整步驟與替代色 →</button>
+                  <button type="button" class="btn-detail" data-open-recipe="${r.id}">查看完整揉壓步驟 →</button>
                 </div>
               </div>
             </article>
@@ -359,7 +343,6 @@ document.addEventListener('DOMContentLoaded', () => {
         searchClear.classList.remove('visible');
         state.selectedFamily = 'all';
         state.selectedRecipeCat = '全部主題';
-        state.onlyCompatibleRecipes = false;
         renderAll();
       });
     }
