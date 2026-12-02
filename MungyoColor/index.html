@@ -5,8 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MUNGYO 油性粉彩（MOPV）色號與混色查詢工具</title>
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    // 偵測 LINE 內建瀏覽器時，於頁面渲染前優先附加 openExternalBrowser=1 跳往系統預設瀏覽器
+    (function () {
+      try {
+        var ua = navigator.userAgent || '';
+        var isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+        if (isHttp && /\bLine\//i.test(ua)) {
+          var url = new URL(location.href);
+          if (url.searchParams.get('openExternalBrowser') !== '1' && !sessionStorage.getItem('mopv_line_redirected')) {
+            sessionStorage.setItem('mopv_line_redirected', '1');
+            url.searchParams.set('openExternalBrowser', '1');
+            location.replace(url.toString());
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
+  <!-- App 內建瀏覽器跳轉引導橫幅（偵測到 LINE / FB / IG / WeChat 等時顯示） -->
+  <div class="inapp-banner" id="inAppBanner" role="region" aria-label="瀏覽器開啟提示" hidden>
+    <div class="inapp-banner-inner">
+      <div class="inapp-text">
+        <strong id="inAppTitle">偵測到 App 內建瀏覽器</strong>
+        <span id="inAppDesc">建議改用系統預設瀏覽器（Safari／Chrome）開啟，以獲得完整體驗。</span>
+      </div>
+      <div class="inapp-actions">
+        <button type="button" class="inapp-btn-primary" id="inAppOpenBtn">以預設瀏覽器開啟</button>
+        <button type="button" class="inapp-btn-secondary" id="inAppCopyBtn">複製網址</button>
+        <button type="button" class="inapp-close" id="inAppCloseBtn" aria-label="關閉提示">×</button>
+      </div>
+    </div>
+  </div>
+
   <header class="app-header">
     <div class="header-inner">
       <div class="header-top">

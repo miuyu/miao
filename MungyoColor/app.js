@@ -673,5 +673,108 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 初始渲染
+  initInAppBrowserNotice();
   renderAll();
+
+  // ================= App 內建瀏覽器偵測與跳轉 =================
+  function detectInAppBrowser() {
+    const ua = navigator.userAgent || '';
+    const params = new URLSearchParams(location.search);
+    const preview = params.get('previewInApp');
+
+    if (preview) {
+      return { isInApp: true, appName: preview.toUpperCase(), isLine: preview.toLowerCase() === 'line' };
+    }
+    if (/\bLine\//i.test(ua)) return { isInApp: true, appName: 'LINE', isLine: true };
+    if (/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua)) return { isInApp: true, appName: 'Facebook', isLine: false };
+    if (/Instagram/i.test(ua)) return { isInApp: true, appName: 'Instagram', isLine: false };
+    if (/Barcelona/i.test(ua)) return { isInApp: true, appName: 'Threads', isLine: false };
+    if (/MicroMessenger/i.test(ua)) return { isInApp: true, appName: 'WeChat', isLine: false };
+    if (/Messenger|Orca-Android/i.test(ua)) return { isInApp: true, appName: 'Messenger', isLine: false };
+    if (/Twitter|X-App/i.test(ua)) return { isInApp: true, appName: 'X (Twitter)', isLine: false };
+    if (/\bwv\b|; wv\)/i.test(ua) && /Android/i.test(ua)) return { isInApp: true, appName: 'App', isLine: false };
+    return { isInApp: false, appName: '', isLine: false };
+  }
+
+  function buildExternalBrowserUrl(isLine) {
+    const url = new URL(location.href);
+    url.searchParams.delete('previewInApp');
+    if (isLine) {
+      url.searchParams.set('openExternalBrowser', '1');
+    }
+    return url.toString();
+  }
+
+  function openInDefaultBrowser(info) {
+    const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+    if (!isHttp) {
+      showToast('目前為本機檔案模式，請部署至網址後即可自動跳轉外部瀏覽器');
+      return;
+    }
+
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const targetUrl = buildExternalBrowserUrl(info.isLine);
+
+    if (info.isLine) {
+      location.href = targetUrl;
+      return;
+    }
+
+    if (isAndroid) {
+      const scheme = location.protocol.replace(':', '');
+      const cleanPath = targetUrl.replace(/^https?:\/\//i, '');
+      const intentUrl = `intent://${cleanPath}#Intent;scheme=${scheme};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(targetUrl)};end`;
+      location.href = intentUrl;
+      return;
+    }
+
+    if (isIOS) {
+      copyText(targetUrl);
+      showToast(`已複製網址！請點選 ${info.appName} 右下／右上角選單選擇「以預設瀏覽器開啟」`);
+      return;
+    }
+
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  function initInAppBrowserNotice() {
+    const info = detectInAppBrowser();
+    if (!info.isInApp) return;
+
+    const banner = document.getElementById('inAppBanner');
+    const titleEl = document.getElementById('inAppTitle');
+    const descEl = document.getElementById('inAppDesc');
+    const openBtn = document.getElementById('inAppOpenBtn');
+    const copyBtn = document.getElementById('inAppCopyBtn');
+    const closeBtn = document.getElementById('inAppCloseBtn');
+    if (!banner) return;
+
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+
+    titleEl.textContent = `偵測到 ${info.appName} 內建瀏覽器`;
+    if (isIOS && !info.isLine) {
+      descEl.textContent = `iOS 系統限制自動跳轉，請點選 ${info.appName} 畫面右上／右下角「⋯」並選擇「在預設瀏覽器中開啟」，或複製網址貼至 Safari。`;
+    } else {
+      descEl.textContent = '建議改用系統預設瀏覽器（Safari／Chrome）開啟，操作與一鍵複製色號更順暢。';
+    }
+
+    // Android 非 LINE 內建瀏覽器（如 FB / IG）於 http(s) 環境下嘗試自動觸發一次 Intent 跳轉
+    if (isHttp && isAndroid && !info.isLine && !sessionStorage.getItem('mopv_android_intent_tried')) {
+      sessionStorage.setItem('mopv_android_intent_tried', '1');
+      openInDefaultBrowser(info);
+    }
+
+    banner.hidden = false;
+
+    openBtn.addEventListener('click', () => openInDefaultBrowser(info));
+    copyBtn.addEventListener('click', () => copyText(buildExternalBrowserUrl(false)));
+    closeBtn.addEventListener('click', () => {
+      banner.hidden = true;
+    });
+  }
 });

@@ -60,6 +60,99 @@ select {
   font-family: inherit;
 }
 
+/* ================= In-App Browser Banner ================= */
+.inapp-banner {
+  background: #231F1D;
+  color: #FAF6EE;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.inapp-banner[hidden] {
+  display: none;
+}
+
+.inapp-banner-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.inapp-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.inapp-text strong {
+  color: #F7D131;
+  font-weight: 700;
+}
+
+.inapp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inapp-btn-primary {
+  border: none;
+  background: #F7D131;
+  color: #231F1D;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inapp-btn-primary:hover {
+  background: #F9DF6B;
+}
+
+.inapp-btn-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #FAF6EE;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inapp-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.inapp-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FAF6EE;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.inapp-close:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
 /* ================= Header ================= */
 .app-header {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(247, 244, 238, 0.92) 100%);
