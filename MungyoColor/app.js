@@ -10,12 +10,25 @@ document.addEventListener('DOMContentLoaded', () => {
     MIXING_RECIPES
   } = window.MUNGYO_DATA;
 
+  const MAX_PICK_COLORS = 3;
+
+  // 若從調色盤頁面返回，可讀取網址上的 set 與 colors 參數
+  const initParams = new URLSearchParams(location.search);
+  const initSetParam = Number(initParams.get('set'));
+  const initialSet = [48, 72, 120].includes(initSetParam) ? initSetParam : 48;
+  const initialPicked = (initParams.get('colors') || '')
+    .split(',')
+    .map(v => Number(v.trim()))
+    .filter(code => Boolean(COLOR_MAP[code]))
+    .slice(0, MAX_PICK_COLORS);
+
   const state = {
-    selectedSet: 48,           // 48 | 72 | 120
+    selectedSet: initialSet,   // 48 | 72 | 120
     activeView: 'swatches',    // 'swatches' | 'recipes'
     selectedFamily: 'all',
     selectedRecipeCat: '全部主題',
-    searchQuery: ''
+    searchQuery: '',
+    pickedColors: [...new Set(initialPicked)]
   };
 
   // DOM 參考
@@ -28,6 +41,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const filterPills = document.getElementById('filterPills');
   const filterMeta = document.getElementById('filterMeta');
   const contentArea = document.getElementById('contentArea');
+
+  const mixerTray = document.getElementById('mixerTray');
+  const trayCount = document.getElementById('trayCount');
+  const traySlots = document.getElementById('traySlots');
+  const trayClearBtn = document.getElementById('trayClearBtn');
+  const trayOpenLink = document.getElementById('trayOpenLink');
 
   const modalBackdrop = document.getElementById('modalBackdrop');
   const modalHero = document.getElementById('modalHero');
@@ -225,8 +244,17 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="swatch-grid">
         ${colors.map(c => {
           const recipeCount = getRecipesUsingColor(c.code).length;
+          const pickIdx = state.pickedColors.indexOf(c.code);
+          const isPicked = pickIdx !== -1;
           return `
-            <button type="button" class="swatch-card" data-open-color="${c.code}" aria-label="查看色號 ${c.code} ${escapeHtml(c.zh)} 詳情">
+            <div class="swatch-card ${isPicked ? 'is-picked' : ''}" role="button" tabindex="0" data-open-color="${c.code}" aria-label="查看色號 ${c.code} ${escapeHtml(c.zh)} 詳情">
+              <button
+                type="button"
+                class="swatch-pick-btn ${isPicked ? 'picked' : ''}"
+                data-pick-color="${c.code}"
+                aria-pressed="${isPicked}"
+                title="${isPicked ? '從調色盤取消勾選' : '勾選加入調色盤（最多 3 色）'}"
+              >${isPicked ? `✓ ${pickIdx + 1}` : '+ 調色'}</button>
               <div class="swatch-visual" style="background-color: ${c.hex};">
                 <span class="swatch-code-badge">${c.code}</span>
                 <span class="swatch-set-badge">${c.set}色</span>
@@ -239,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   ${recipeCount > 0 ? `<span class="mini-tag recipe-link">${recipeCount} 組配方</span>` : ''}
                 </div>
               </div>
-            </button>
+            </div>
           `;
         }).join('')}
       </div>
@@ -348,6 +376,60 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function togglePickColor(code) {
+    const idx = state.pickedColors.indexOf(code);
+    if (idx !== -1) {
+      state.pickedColors.splice(idx, 1);
+      renderAll();
+      return;
+    }
+    if (state.pickedColors.length >= MAX_PICK_COLORS) {
+      showToast(`最多只能勾選 ${MAX_PICK_COLORS} 個色票，請先取消其中一色`);
+      return;
+    }
+    state.pickedColors.push(code);
+    const c = COLOR_MAP[code];
+    showToast(`已勾選 #${code} ${c ? c.zh : ''}（${state.pickedColors.length}/${MAX_PICK_COLORS}）`);
+    renderAll();
+  }
+
+  function renderMixerTray() {
+    if (!mixerTray) return;
+    const count = state.pickedColors.length;
+    if (count === 0) {
+      mixerTray.hidden = true;
+      document.body.classList.remove('has-mixer-tray');
+      return;
+    }
+
+    mixerTray.hidden = false;
+    document.body.classList.add('has-mixer-tray');
+    trayCount.textContent = count;
+
+    const slotsHtml = [];
+    for (let i = 0; i < MAX_PICK_COLORS; i++) {
+      const code = state.pickedColors[i];
+      if (code && COLOR_MAP[code]) {
+        const c = COLOR_MAP[code];
+        slotsHtml.push(`
+          <span class="tray-slot">
+            <span class="tray-slot-dot" style="background-color: ${c.hex};"></span>
+            <span>#${c.code} ${escapeHtml(c.zh)}</span>
+            <button type="button" class="tray-slot-remove" data-remove-pick="${c.code}" aria-label="移除 ${c.code}">×</button>
+          </span>
+        `);
+      } else {
+        slotsHtml.push(`<span class="tray-slot empty">色票 ${i + 1}（可再選）</span>`);
+      }
+    }
+    traySlots.innerHTML = slotsHtml.join('');
+
+    const params = new URLSearchParams();
+    params.set('colors', state.pickedColors.join(','));
+    params.set('set', String(state.selectedSet));
+    trayOpenLink.href = `mixer.html?${params.toString()}`;
+  }
+
   function renderAll() {
     renderTabCounts();
     renderFilterBar();
@@ -356,6 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       renderRecipeGrid();
     }
+    renderMixerTray();
   }
 
   // ================= 詳情彈窗（色票 / 配方） =================
@@ -624,8 +707,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 事件委派：點擊色票或配方按鈕（含主畫面與彈窗內跨跳轉）
+  // 事件委派：點擊色票勾選、查看詳情或配方按鈕（含主畫面與彈窗內跨跳轉）
   function handleDelegatedClick(e) {
+    const pickBtn = e.target.closest('[data-pick-color]');
+    if (pickBtn) {
+      e.stopPropagation();
+      togglePickColor(Number(pickBtn.dataset.pickColor));
+      return;
+    }
     const colorBtn = e.target.closest('[data-open-color]');
     if (colorBtn) {
       openColorModal(Number(colorBtn.dataset.openColor));
@@ -638,7 +727,33 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   contentArea.addEventListener('click', handleDelegatedClick);
+  contentArea.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const card = e.target.closest('.swatch-card[data-open-color]');
+      if (card && e.target === card) {
+        e.preventDefault();
+        openColorModal(Number(card.dataset.openColor));
+      }
+    }
+  });
   modalBody.addEventListener('click', handleDelegatedClick);
+
+  if (traySlots) {
+    traySlots.addEventListener('click', e => {
+      const rm = e.target.closest('[data-remove-pick]');
+      if (rm) {
+        togglePickColor(Number(rm.dataset.removePick));
+      }
+    });
+  }
+
+  if (trayClearBtn) {
+    trayClearBtn.addEventListener('click', () => {
+      state.pickedColors = [];
+      renderAll();
+      showToast('已清空調色勾選');
+    });
+  }
 
   modalCopyBtn.addEventListener('click', () => {
     if (currentCopyText) copyText(currentCopyText);
@@ -653,6 +768,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) {
       closeModal();
     }
+  });
+
+  // 同步套組按鈕 UI（支援從 mixer.html 帶 ?set= 返回）
+  setButtons.forEach(b => {
+    const isActive = Number(b.dataset.set) === state.selectedSet;
+    b.classList.toggle('active', isActive);
+    b.setAttribute('aria-checked', String(isActive));
   });
 
   // 初始渲染

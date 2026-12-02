@@ -106,6 +106,21 @@
     螢幕顯示色彩會因顯示器色域與紙張底色略有差異；本工具色號對照 MUNGYO Gallery Artists' Soft Oil Pastels（MOPV 專家級油性粉彩 201–320）。
   </footer>
 
+  <!-- 底部浮動三色調色列（最多勾選 3 色） -->
+  <aside class="mixer-tray" id="mixerTray" aria-label="已勾選的調色色票" hidden>
+    <div class="mixer-tray-inner">
+      <div class="tray-header">
+        <span class="tray-title">🎨 調色勾選 <strong id="trayCount">0</strong> / 3</span>
+        <span class="tray-hint">最多可勾選 3 個色票前往滑桿調色</span>
+      </div>
+      <div class="tray-slots" id="traySlots"></div>
+      <div class="tray-actions">
+        <button type="button" class="tray-btn-clear" id="trayClearBtn">清空</button>
+        <a href="mixer.html" class="tray-btn-open" id="trayOpenLink">開啟調色盤 →</a>
+      </div>
+    </div>
+  </aside>
+
   <!-- Detail Modal -->
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-dialog" id="modalDialog">

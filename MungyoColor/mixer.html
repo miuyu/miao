@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3 色油性粉彩調色盤｜MUNGYO MOPV</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // 偵測 LINE 內建瀏覽器時，優先附加 openExternalBrowser=1 跳往系統預設瀏覽器
+    (function () {
+      try {
+        var ua = navigator.userAgent || '';
+        var isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+        if (isHttp && /\bLine\//i.test(ua)) {
+          var url = new URL(location.href);
+          if (url.searchParams.get('openExternalBrowser') !== '1' && !sessionStorage.getItem('mopv_line_redirected')) {
+            sessionStorage.setItem('mopv_line_redirected', '1');
+            url.searchParams.set('openExternalBrowser', '1');
+            location.replace(url.toString());
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- App 內建瀏覽器提示橫幅 -->
+  <div class="inapp-banner" id="inAppBanner" role="region" aria-label="瀏覽器開啟提示" hidden>
+    <div class="inapp-banner-inner">
+      <div class="inapp-text">
+        <strong id="inAppTitle">偵測到 App 內建瀏覽器</strong>
+        <span id="inAppDesc">建議改用系統預設瀏覽器（Safari／Chrome）開啟，以獲得完整體驗。</span>
+      </div>
+      <div class="inapp-actions">
+        <button type="button" class="inapp-btn-primary" id="inAppOpenBtn">以預設瀏覽器開啟</button>
+        <button type="button" class="inapp-btn-secondary" id="inAppCopyBtn">複製網址</button>
+        <button type="button" class="inapp-close" id="inAppCloseBtn" aria-label="關閉提示">×</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">MIX</div>
+          <div>
+            <h1 class="brand-title">MUNGYO MOPV 三色數值滑桿調色盤</h1>
+            <p class="brand-subtitle">拖曳下方三個色票的比例滑桿，即時模擬油性粉彩疊色與揉壓混色結果</p>
+          </div>
+        </div>
+
+        <a href="index.html" class="back-link" id="backToIndex">← 返回色票總覽</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mixer-main">
+    <!-- 混色結果預覽卡片 -->
+    <section class="mixer-result-card" aria-label="即時混色結果">
+      <div class="mixer-preview-stage" id="mixPreviewStage">
+        <div class="mixer-stage-top">
+          <div class="mode-switch" role="radiogroup" aria-label="混色模擬模式">
+            <button type="button" class="mode-btn active" data-mode="pigment" aria-checked="true">🎨 顏料減色模擬（油性粉彩）</button>
+            <button type="button" class="mode-btn" data-mode="rgb" aria-checked="false">🖥️ 螢幕 RGB 平均</button>
+          </div>
+        </div>
+
+        <div class="mixer-readout">
+          <div class="readout-values">
+            <span class="readout-hex" id="mixHex">#FFFFFF</span>
+            <span class="readout-rgb" id="mixRgb">RGB(255, 255, 255)</span>
+          </div>
+          <div class="readout-actions">
+            <button type="button" class="btn-copy" id="copyRecipeBtn">複製調色比例</button>
+            <button type="button" class="btn-copy" id="copyShareUrlBtn">複製分享連結</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mixer-gradient-section">
+        <div class="blend-strip-label">
+          <span>✋ 紙面三色揉壓漸層示意</span>
+          <span id="ratioSummaryText" style="font-family: var(--font-mono);"></span>
+        </div>
+        <div class="blend-strip" id="blendStrip"></div>
+
+        <div class="preset-row">
+          <span style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">快捷比例：</span>
+          <button type="button" class="preset-btn" data-preset="equal">均勻混合</button>
+          <button type="button" class="preset-btn" data-preset="primary">主色強調</button>
+          <button type="button" class="preset-btn" data-preset="duo">前兩色主導</button>
+          <button type="button" class="preset-btn" data-preset="tint">尾色提亮／壓色</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三色數值滑桿控制區 -->
+    <section aria-label="三色比例滑桿控制">
+      <div class="sliders-grid" id="slidersGrid"></div>
+    </section>
+
+    <!-- 最接近的 MUNGYO 既有單支色號 -->
+    <section class="nearest-card" aria-label="最接近的 MUNGYO 單支色號">
+      <h3>🔍 與目前混色結果最接近的 MUNGYO MOPV 單支色號</h3>
+      <div class="nearest-list" id="nearestList"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    顏料減色模擬採 Kubelka-Munk 光學近似模型，提供油性粉彩混色趨勢參考；實際色澤會隨紙質、筆壓與揉壓順序略有差異。
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js" defer></script>
+  <script src="mixer.js" defer></script>
+</body>
+</html>
