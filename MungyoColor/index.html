@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUNGYO 油性粉彩（MOPV）色號與混色查詢工具</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">MOPV</div>
+          <div>
+            <h1 class="brand-title">MUNGYO 油性粉彩（MOPV）色號與混色查詢工具</h1>
+            <p class="brand-subtitle">Gallery Artists' Soft Oil Pastels · 48／72／120 色完整色票與受光／暗部／揉壓配方指南</p>
+          </div>
+        </div>
+
+        <div class="set-selector" role="radiogroup" aria-label="選擇油性粉彩套組">
+          <button type="button" class="set-btn" data-set="48" role="radio" aria-checked="false">
+            48 色 <span class="set-range">201–248</span>
+          </button>
+          <button type="button" class="set-btn" data-set="72" role="radio" aria-checked="false">
+            72 色 <span class="set-range">201–272</span>
+          </button>
+          <button type="button" class="set-btn active" data-set="120" role="radio" aria-checked="true">
+            120 色 <span class="set-range">201–320</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <nav class="view-tabs" role="tablist" aria-label="檢視模式">
+          <button type="button" class="tab-btn active" data-view="swatches" role="tab" aria-selected="true">
+            色票總覽 <span class="tab-count" id="swatchTabCount">120</span>
+          </button>
+          <button type="button" class="tab-btn" data-view="recipes" role="tab" aria-selected="false">
+            常見混色配方 <span class="tab-count" id="recipeTabCount">16</span>
+          </button>
+        </nav>
+
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="搜尋色號 (如 218)、中英文色名、或混色主題 (如 晚霞、膚色)..."
+            autocomplete="off"
+          />
+          <button type="button" id="searchClear" class="search-clear" aria-label="清除搜尋">×</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="filter-bar" aria-label="篩選條件">
+      <div class="filter-pills" id="filterPills"></div>
+      <div class="filter-meta" id="filterMeta"></div>
+    </section>
+
+    <section id="contentArea" aria-live="polite"></section>
+  </main>
+
+  <footer class="app-footer">
+    螢幕顯示色彩會因顯示器色域與紙張底色略有差異；本工具色號對照 MUNGYO Gallery Artists' Soft Oil Pastels（MOPV 專家級油性粉彩 201–320）。
+  </footer>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog" id="modalDialog">
+      <div class="modal-hero" id="modalHero">
+        <button type="button" class="modal-close" id="modalClose" aria-label="關閉詳情">×</button>
+        <div class="modal-hero-bar">
+          <div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <p class="modal-subtitle" id="modalSubtitle"></p>
+          </div>
+          <button type="button" class="btn-copy" id="modalCopyBtn">複製色號</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
