@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAN d'ACHE 卡達油性粉彩（Neopastel）色號與混色查詢工具</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // 偵測 LINE 內建瀏覽器時，於頁面渲染前優先附加 openExternalBrowser=1 跳往系統預設瀏覽器
+    (function () {
+      try {
+        var ua = navigator.userAgent || '';
+        var isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+        if (isHttp && /\bLine\//i.test(ua)) {
+          var url = new URL(location.href);
+          if (url.searchParams.get('openExternalBrowser') !== '1' && !sessionStorage.getItem('cda_line_redirected')) {
+            sessionStorage.setItem('cda_line_redirected', '1');
+            url.searchParams.set('openExternalBrowser', '1');
+            location.replace(url.toString());
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- App 內建瀏覽器跳轉引導橫幅（偵測到 LINE / FB / IG / WeChat 等時顯示） -->
+  <div class="inapp-banner" id="inAppBanner" role="region" aria-label="瀏覽器開啟提示" hidden>
+    <div class="inapp-banner-inner">
+      <div class="inapp-text">
+        <strong id="inAppTitle">偵測到 App 內建瀏覽器</strong>
+        <span id="inAppDesc">建議改用系統預設瀏覽器（Safari／Chrome）開啟，以獲得完整體驗。</span>
+      </div>
+      <div class="inapp-actions">
+        <button type="button" class="inapp-btn-primary" id="inAppOpenBtn">以預設瀏覽器開啟</button>
+        <button type="button" class="inapp-btn-secondary" id="inAppCopyBtn">複製網址</button>
+        <button type="button" class="inapp-close" id="inAppCloseBtn" aria-label="關閉提示">×</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header is-collapsed" id="appHeader">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-row">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">NEO</div>
+            <div>
+              <h1 class="brand-title">CARAN d'ACHE 卡達油性粉彩（Neopastel）色號與混色查詢工具</h1>
+              <p class="brand-subtitle">瑞士卡達專家級油性粉彩 #7400 · 48／96 色完整色票與受光／暗部／揉壓配方指南</p>
+              <span class="mobile-status-chip" id="mobileStatusChip">48色 · 色票總覽</span>
+            </div>
+          </div>
+          <button type="button" class="mobile-header-toggle" id="headerToggleBtn" aria-expanded="false" aria-controls="headerCollapsible">
+            展開選單 ▾
+          </button>
+        </div>
+
+        <div class="header-collapsible" id="headerCollapsible">
+          <div class="header-switchers">
+            <nav class="brand-switcher" aria-label="切換油性粉彩品牌">
+              <a href="index.html" class="brand-link">MUNGYO MOPV</a>
+              <a href="carandache.html" class="brand-link active" aria-current="page">卡達 Neopastel</a>
+            </nav>
+
+            <div class="set-selector" role="radiogroup" aria-label="選擇卡達油性粉彩套組">
+              <button type="button" class="set-btn active" data-set="48" role="radio" aria-checked="true">
+                48 色 <span class="set-range">7400.348</span>
+              </button>
+              <button type="button" class="set-btn" data-set="96" role="radio" aria-checked="false">
+                96 色 <span class="set-range">全系列</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="header-controls">
+            <nav class="view-tabs" role="tablist" aria-label="檢視模式">
+              <button type="button" class="tab-btn active" data-view="swatches" role="tab" aria-selected="true">
+                色票總覽 <span class="tab-count" id="swatchTabCount">48</span>
+              </button>
+              <button type="button" class="tab-btn" data-view="recipes" role="tab" aria-selected="false">
+                常見混色配方 <span class="tab-count" id="recipeTabCount">8</span>
+              </button>
+            </nav>
+
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="搜尋色號 (如 140、499)、中英文色名、或混色主題 (如 晚霞、膚色)..."
+                autocomplete="off"
+              />
+              <button type="button" id="searchClear" class="search-clear" aria-label="清除搜尋">×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="filter-bar" aria-label="篩選條件">
+      <div class="filter-pills" id="filterPills"></div>
+      <div class="filter-meta" id="filterMeta"></div>
+    </section>
+
+    <section id="contentArea" aria-live="polite"></section>
+  </main>
+
+  <footer class="app-footer">
+    螢幕顯示色彩會因顯示器色域與紙張底色略有差異；本工具色號對照 CARAN d'ACHE Neopastel（瑞士卡達專家級油性粉彩 #7400 全 96 色）。
+    ｜ <a href="index.html" style="color:var(--accent);font-weight:700;text-decoration:none;">切換至 MUNGYO MOPV 查詢工具 →</a>
+  </footer>
+
+  <!-- 底部浮動三色調色列（最多勾選 3 色） -->
+  <aside class="mixer-tray" id="mixerTray" aria-label="已勾選的調色色票" hidden>
+    <div class="mixer-tray-inner">
+      <div class="tray-header">
+        <span class="tray-title">🎨 調色勾選 <strong id="trayCount">0</strong> / 3</span>
+        <span class="tray-hint">最多可勾選 3 個色票前往滑桿調色</span>
+      </div>
+      <div class="tray-slots" id="traySlots"></div>
+      <div class="tray-actions">
+        <button type="button" class="tray-btn-clear" id="trayClearBtn">清空</button>
+        <a href="carandache-mixer.html" class="tray-btn-open" id="trayOpenLink">開啟調色盤 →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog" id="modalDialog">
+      <div class="modal-hero" id="modalHero">
+        <button type="button" class="modal-close" id="modalClose" aria-label="關閉詳情">×</button>
+        <div class="modal-hero-bar">
+          <div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <p class="modal-subtitle" id="modalSubtitle"></p>
+          </div>
+          <button type="button" class="btn-copy" id="modalCopyBtn">複製色號</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="carandache-data.js" defer></script>
+  <script src="carandache-app.js" defer></script>
+</body>
+</html>

@@ -439,6 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
       renderRecipeGrid();
     }
     renderMixerTray();
+    updateMobileStatusChip();
   }
 
   // ================= 詳情彈窗（色票 / 配方） =================
@@ -776,6 +777,59 @@ document.addEventListener('DOMContentLoaded', () => {
     b.classList.toggle('active', isActive);
     b.setAttribute('aria-checked', String(isActive));
   });
+
+  const appHeader = document.getElementById('appHeader');
+  const headerToggleBtn = document.getElementById('headerToggleBtn');
+  const mobileStatusChip = document.getElementById('mobileStatusChip');
+
+  let ignoreAutoCollapseUntil = 0;
+  let expandedAtScrollY = window.scrollY;
+
+  function setMobileHeaderCollapsed(collapsed) {
+    if (!appHeader || !headerToggleBtn) return;
+    appHeader.classList.toggle('is-collapsed', collapsed);
+    headerToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+    headerToggleBtn.textContent = collapsed ? '展開選單 ▾' : '收合 ▴';
+    if (!collapsed) {
+      // 剛展開時暫緩自動收合，避免 sticky header 撐開造成捲軸微調立刻觸發收合
+      ignoreAutoCollapseUntil = Date.now() + 500;
+      requestAnimationFrame(() => {
+        expandedAtScrollY = window.scrollY;
+      });
+    }
+  }
+
+  function updateMobileStatusChip() {
+    if (!mobileStatusChip) return;
+    const viewText = state.activeView === 'swatches' ? '色票總覽' : '混色配方';
+    const qText = state.searchQuery.trim() ? ` · 搜尋中` : '';
+    mobileStatusChip.textContent = `${state.selectedSet}色 · ${viewText}${qText}`;
+  }
+
+  if (headerToggleBtn) {
+    headerToggleBtn.addEventListener('click', () => {
+      const nextCollapsed = !appHeader.classList.contains('is-collapsed');
+      setMobileHeaderCollapsed(nextCollapsed);
+    });
+  }
+
+  // 手機版展開後，若使用者明顯向下捲動超過 80px 才自動收合（輸入搜尋時不中斷）
+  window.addEventListener('scroll', () => {
+    if (Date.now() < ignoreAutoCollapseUntil) {
+      expandedAtScrollY = window.scrollY;
+      return;
+    }
+    const curY = window.scrollY;
+    if (
+      window.innerWidth <= 768 &&
+      appHeader &&
+      !appHeader.classList.contains('is-collapsed') &&
+      document.activeElement !== searchInput &&
+      curY - expandedAtScrollY > 80
+    ) {
+      setMobileHeaderCollapsed(true);
+    }
+  }, { passive: true });
 
   // 初始渲染
   initInAppBrowserNotice();

@@ -39,55 +39,70 @@
     </div>
   </div>
 
-  <header class="app-header">
+  <header class="app-header is-collapsed" id="appHeader">
     <div class="header-inner">
       <div class="header-top">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">MOPV</div>
-          <div>
-            <h1 class="brand-title">MUNGYO 油性粉彩（MOPV）色號與混色查詢工具</h1>
-            <p class="brand-subtitle">Gallery Artists' Soft Oil Pastels · 48／72／120 色完整色票與受光／暗部／揉壓配方指南</p>
+        <div class="brand-row">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">MOPV</div>
+            <div>
+              <h1 class="brand-title">MUNGYO 油性粉彩（MOPV）色號與混色查詢工具</h1>
+              <p class="brand-subtitle">Gallery Artists' Soft Oil Pastels · 48／72／120 色完整色票與受光／暗部／揉壓配方指南</p>
+              <span class="mobile-status-chip" id="mobileStatusChip">48色 · 色票總覽</span>
+            </div>
           </div>
-        </div>
-
-        <div class="set-selector" role="radiogroup" aria-label="選擇油性粉彩套組">
-          <button type="button" class="set-btn active" data-set="48" role="radio" aria-checked="true">
-            48 色 <span class="set-range">201–248</span>
-          </button>
-          <button type="button" class="set-btn" data-set="72" role="radio" aria-checked="false">
-            72 色 <span class="set-range">201–272</span>
-          </button>
-          <button type="button" class="set-btn" data-set="120" role="radio" aria-checked="false">
-            120 色 <span class="set-range">201–320</span>
+          <button type="button" class="mobile-header-toggle" id="headerToggleBtn" aria-expanded="false" aria-controls="headerCollapsible">
+            展開選單 ▾
           </button>
         </div>
-      </div>
 
-      <div class="header-controls">
-        <nav class="view-tabs" role="tablist" aria-label="檢視模式">
-          <button type="button" class="tab-btn active" data-view="swatches" role="tab" aria-selected="true">
-            色票總覽 <span class="tab-count" id="swatchTabCount">48</span>
-          </button>
-          <button type="button" class="tab-btn" data-view="recipes" role="tab" aria-selected="false">
-            常見混色配方 <span class="tab-count" id="recipeTabCount">8</span>
-          </button>
-        </nav>
+        <div class="header-collapsible" id="headerCollapsible">
+          <div class="header-switchers">
+            <nav class="brand-switcher" aria-label="切換油性粉彩品牌">
+              <a href="index.html" class="brand-link active" aria-current="page">MUNGYO MOPV</a>
+              <a href="carandache.html" class="brand-link">卡達 Neopastel</a>
+            </nav>
 
-        <div class="search-box">
-          <span class="search-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </span>
-          <input
-            type="search"
-            id="searchInput"
-            class="search-input"
-            placeholder="搜尋色號 (如 218)、中英文色名、或混色主題 (如 晚霞、膚色)..."
-            autocomplete="off"
-          />
-          <button type="button" id="searchClear" class="search-clear" aria-label="清除搜尋">×</button>
+            <div class="set-selector" role="radiogroup" aria-label="選擇油性粉彩套組">
+              <button type="button" class="set-btn active" data-set="48" role="radio" aria-checked="true">
+                48 色 <span class="set-range">201–248</span>
+              </button>
+              <button type="button" class="set-btn" data-set="72" role="radio" aria-checked="false">
+                72 色 <span class="set-range">201–272</span>
+              </button>
+              <button type="button" class="set-btn" data-set="120" role="radio" aria-checked="false">
+                120 色 <span class="set-range">201–320</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="header-controls">
+            <nav class="view-tabs" role="tablist" aria-label="檢視模式">
+              <button type="button" class="tab-btn active" data-view="swatches" role="tab" aria-selected="true">
+                色票總覽 <span class="tab-count" id="swatchTabCount">48</span>
+              </button>
+              <button type="button" class="tab-btn" data-view="recipes" role="tab" aria-selected="false">
+                常見混色配方 <span class="tab-count" id="recipeTabCount">8</span>
+              </button>
+            </nav>
+
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="搜尋色號 (如 218)、中英文色名、或混色主題 (如 晚霞、膚色)..."
+                autocomplete="off"
+              />
+              <button type="button" id="searchClear" class="search-clear" aria-label="清除搜尋">×</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
