@@ -1,223 +1,502 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
-<head>
-<meta content="text/html; charset=utf-8" http-equiv="Content-Type">
-<title>作品名牌</title>
-<meta content="width=device-width, initial-scale=1" name="viewport">
-<meta http-equiv="Pragma" content="no-cache" />
-<meta http-equiv="Expires" content="0" />
-<META NAME="ROBOTS" CONTENT="ALL">
-<META NAME="ROBOTS" CONTENT="INDEX,NOFOLLOW">
-<META NAME="ROBOTS" CONTENT="NOINDEX,FOLLOW">
-<META NAME="ROBOTS" CONTENT="NONE"> 
-<META NAME="GOOGLEBOT" CONTENT="NOARCHIVE"> 
-<link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" rel="stylesheet">
-<script crossorigin="anonymous" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://unpkg.com/vue@3"></script>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Noto+Sans+HK:wght@400;500;700;900&family=Noto+Sans+TC:wght@100;300;400;500;700;900&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
-<style>
-.artobj {
-	clear: both;
-	padding: 0 !important;
-	margin: 0 !important;
-	min-width: 360px;
-}
-.artworks {
-	padding: 20px 0 10px;	
-	max-width: 793px;
-}
-/*作品名牌*/
-.artworksitem {
-	margin: 23px auto !important;
-	min-width: 360px;
-}
-.artworksarea {
-	width: 340px;
-	height: 207px;
-	margin: 0 auto;
-	padding: 0.5em !important;
-	position: relative;
-	background: url("bg.png") no-repeat center; /* 背景圖放置與此HTML檔 同資料夾內 */
-}
-.artworksarea::before {
-	content: "";
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background-color: rgba(255, 255, 255, 0.3); /* a透明度範圍 (0.1 - 1) 調整這裡的透明度 */
-	z-index: 1;
-}
-.artworksarea .ClassName, .artworksarea .TtArea, .PaintMedia {
-	position: relative;
-	z-index: 2;
-}
-/*分類*/
-.PaintMedia {
-	float: right;
-	font-size: 18px !important;
-	line-height: 48px;
-	color: #FFF;
-}
-/*班別名稱*/
-.ClassName {
-	color: #FCC;
-	font-size: 24px;
-	font-weight: bold;
-	width: 160px;
-	height: 42px;
-    margin-left: -0.5rem;
-	padding: 3px 1rem;
-	background: rgba(52, 125, 219, 0.8);
-	border-radius: 0 20px 20px 0;
-	text-shadow: 1px 1px 5px #87F;
-}
-/*作品資訊區*/
-.TtArea {
-	background: rgba(255, 255, 255, 0.6);
-	margin: 10px 0 0 45px;
-	border-radius: 15px;
-}
-.TtArea div {
-	padding: 3px 10px;
-	font-size: 18px;
-}
-.tt {
-	color: #800;
-	text-align: center;
-	font-size: 32px !important;
-	font-weight: bold;
-	min-height: 54px;
-}
-.tt1 {
-	color: #800;
-	text-align: center;
-	font-size: 26px !important;
-	font-weight: bold;
-}
-.tt2 {
-	letter-spacing: 16px;
-	text-indent: 16px;
-}
-.tt3 {
-	letter-spacing: 7px;
-	text-indent: 7px;
-}
-.tt5 {
-	font-size: 21px !important;
-	line-height: 46px;
-}
-.Set1 {
-	color: #2E2EFE;
-	padding-left: 120px !important;
-}
-.Set1 span{
-	font-size: 13.5px;
-}
-.Empty {
-	display: inline-block;
-	margin: 0 !important;
-	width: 27px !important;
-}
-.name {
-	display: inline-block;
-	font-weight: bold;
-	padding: 0 !important;
-}
 
-</style>
+<head>
+	<meta content="text/html; charset=utf-8" http-equiv="Content-Type">
+	<title>作品名牌</title>
+	<meta content="width=device-width, initial-scale=1" name="viewport">
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<META NAME="ROBOTS" CONTENT="ALL">
+	<META NAME="ROBOTS" CONTENT="INDEX,NOFOLLOW">
+	<META NAME="ROBOTS" CONTENT="NOINDEX,FOLLOW">
+	<META NAME="ROBOTS" CONTENT="NONE">
+	<META NAME="GOOGLEBOT" CONTENT="NOARCHIVE">
+	<link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+		integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" rel="stylesheet">
+	<script crossorigin="anonymous" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://unpkg.com/vue@3"></script>
+	<link
+		href="https://fonts.googleapis.com/css2?family=Michroma&family=Noto+Sans+HK:wght@400;500;700;900&family=Noto+Sans+TC:wght@100;300;400;500;700;900&family=Noto+Serif+TC:wght@500;600;700;900&display=swap"
+		rel="stylesheet" />
+	<script>
+		// 判斷是否為 App 內建瀏覽器（LINE / FB / IG / WeChat），並嘗試跳往系統預設瀏覽器
+		(function () {
+			if (!/^https?:$/i.test(window.location.protocol)) return;
+
+			const ua = navigator.userAgent || '';
+			const isLine = /\bLine\//i.test(ua);
+			const isFB = /FBAN|FBAV|FB_IAB/i.test(ua);
+			const isIG = /Instagram/i.test(ua);
+			const isWeChat = /MicroMessenger/i.test(ua);
+			const isInApp = isLine || isFB || isIG || isWeChat;
+			if (!isInApp) return;
+
+			const isAndroid = /Android/i.test(ua);
+			const currentUrl = window.location.href;
+
+			// 1. LINE 內建瀏覽器：加上 openExternalBrowser=1 自動以系統預設瀏覽器開啟
+			if (isLine) {
+				const url = new URL(currentUrl);
+				if (url.searchParams.get('openExternalBrowser') !== '1') {
+					url.searchParams.set('openExternalBrowser', '1');
+					window.location.replace(url.toString());
+					return;
+				}
+			}
+
+			// 2. Android 其他內建瀏覽器（FB / IG / WeChat）：嘗試以 intent 喚起預設瀏覽器
+			if (isAndroid && !isLine) {
+				const scheme = window.location.protocol.replace(':', '');
+				const noScheme = currentUrl.replace(/^https?:\/\//i, '');
+				const intentUrl = `intent://${noScheme}#Intent;scheme=${scheme};action=android.intent.action.VIEW;end`;
+				window.location.href = intentUrl;
+			}
+
+			// 3. 若無法自動跳轉（如 iOS 的 FB / IG / WeChat），顯示手動開啟預設瀏覽器提示
+			window.addEventListener('DOMContentLoaded', function () {
+				const tip = document.getElementById('inapp-browser-tip');
+				if (tip) tip.style.display = 'flex';
+			});
+		})();
+
+		function copyPageUrl() {
+			const url = window.location.href;
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(url).then(function () {
+					alert('已複製網址，請貼至 Chrome 或 Safari 開啟');
+				});
+			} else {
+				const input = document.createElement('input');
+				input.value = url;
+				document.body.appendChild(input);
+				input.select();
+				document.execCommand('copy');
+				document.body.removeChild(input);
+				alert('已複製網址，請貼至 Chrome 或 Safari 開啟');
+			}
+		}
+	</script>
+	<style>
+		/* 列印紙張設定：A4 直向，邊界由 .page 的 padding 精準控制 */
+		@page {
+			size: A4 portrait;
+			margin: 0;
+		}
+
+		* {
+			box-sizing: border-box;
+			-webkit-print-color-adjust: exact;
+			print-color-adjust: exact;
+		}
+
+		body {
+			margin: 0;
+			padding: 0;
+			font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+		}
+
+		/* 上方預覽工具列（預設隱藏） */
+		.print-toolbar {
+			display: none !important;
+		}
+
+		/* App 內建瀏覽器引導提示（僅在偵測到內建瀏覽器且無法自動跳轉時顯示） */
+		#inapp-browser-tip {
+			display: none;
+			position: sticky;
+			top: 0;
+			z-index: 999;
+			background: #fff3cd;
+			color: #664d03;
+			border-bottom: 1px solid #ffecb5;
+			padding: 10px 14px;
+			font-size: 14px;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		@media print {
+			#inapp-browser-tip {
+				display: none !important;
+			}
+		}
+
+		/* 作品名牌共用設定 */
+		.artworksitem {
+			overflow: hidden;
+		}
+
+		/* ====== 網頁螢幕版（電腦版雙欄 / 手機版單欄，維持原有框架） ====== */
+		@media screen {
+			body {
+				background: #fff;
+			}
+
+			.artworks {
+				max-width: 793px;
+				margin: 0 auto;
+				padding: 20px 12px 10px;
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+				gap: 24px 16px;
+				justify-items: center;
+			}
+
+			/* 螢幕瀏覽時不強制分頁，讓所有名牌自然連續排列 */
+			.page {
+				display: contents;
+			}
+
+			.artworksitem {
+				width: 100%;
+				max-width: 340px;
+				height: 207px;
+				border: 1px solid #dee2e6;
+			}
+		}
+
+		/* 手機版自適應（窄螢幕改為單欄居中） */
+		@media screen and (max-width: 740px) {
+			.artworks {
+				grid-template-columns: 1fr;
+				gap: 16px;
+				padding: 16px 12px;
+			}
+		}
+
+		@media screen and (max-width: 380px) {
+			.TtArea {
+				margin-left: 16px !important;
+			}
+
+			.Set1 {
+				padding-left: 70px !important;
+			}
+		}
+
+		/* ====== 列印 / 預覽列印版（A4 安全範圍、每頁 10 格、無間隔黑框） ====== */
+		@media print {
+			body {
+				background: #fff;
+			}
+
+			.artworks {
+				display: block;
+				max-width: none;
+				margin: 0;
+				padding: 0;
+			}
+
+			/* 每一頁 A4 容器（210mm x 297mm，四邊預留 12mm 安全範圍） */
+			.page {
+				width: 210mm;
+				height: 296.5mm;
+				/* 略小於 297mm，避免瀏覽器誤差多印空白頁 */
+				padding: 12mm;
+				/* 列印安全範圍 */
+				margin: 0;
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+				/* 2 欄 */
+				grid-template-rows: repeat(5, 1fr);
+				/* 5 列（每頁 10 格） */
+				gap: 0;
+				/* 無空白間隔 */
+				break-after: page;
+				page-break-after: always;
+				overflow: hidden;
+				background: #fff;
+			}
+
+			/* 最後一頁不換頁，避免多印空白頁 */
+			.page:last-child {
+				break-after: auto;
+				page-break-after: auto;
+			}
+
+			/* 作品名牌格子（黑色外框，相鄰共用單線不變粗） */
+			.artworksitem {
+				width: auto;
+				max-width: none;
+				height: auto;
+				border: none;
+				border-right: 1.5px solid #000;
+				border-bottom: 1.5px solid #000;
+				break-inside: avoid;
+				page-break-inside: avoid;
+			}
+
+			.artworksitem:nth-child(odd) {
+				border-left: 1.5px solid #000;
+			}
+
+			.artworksitem:nth-child(-n+2) {
+				border-top: 1.5px solid #000;
+			}
+		}
+
+		.artworksarea {
+			width: 100%;
+			height: 100%;
+			padding: 0.5em !important;
+			position: relative;
+			background: url("bg.png") no-repeat center / cover;
+			/* 背景圖放置與此HTML檔 同資料夾內 */
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+		}
+
+		.artworksarea::before {
+			content: "";
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background-color: rgba(255, 255, 255, 0.3);
+			/* a透明度範圍 (0.1 - 1) 調整這裡的透明度 */
+			z-index: 1;
+		}
+
+		.artworksarea .CardHeader,
+		.artworksarea .ClassName,
+		.artworksarea .TtArea,
+		.PaintMedia {
+			position: relative;
+			z-index: 2;
+		}
+
+		/* 頂部班別與媒材列 */
+		.CardHeader {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		/*分類*/
+		.PaintMedia {
+			font-size: 18px !important;
+			line-height: 42px;
+			color: #FFF;
+			padding-right: 4px;
+		}
+
+		/*班別名稱*/
+		.ClassName {
+			color: #FCC;
+			font-size: 24px;
+			font-weight: bold;
+			width: 160px;
+			height: 42px;
+			margin-left: -0.5rem;
+			padding: 3px 1rem;
+			background: rgba(52, 125, 219, 0.8);
+			border-radius: 0 20px 20px 0;
+			text-shadow: 1px 1px 5px #87F;
+		}
+
+		/*作品資訊區*/
+		.TtArea {
+			background: rgba(255, 255, 255, 0.6);
+			margin: 6px 0 2px 36px;
+			border-radius: 15px;
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+		}
+
+		.TtArea div {
+			padding: 2px 10px;
+			font-size: 18px;
+		}
+
+		.tt {
+			color: #800;
+			text-align: center;
+			font-size: 32px !important;
+			font-weight: bold;
+			min-height: 48px;
+		}
+
+		.tt1 {
+			color: #800;
+			text-align: center;
+			font-size: 26px !important;
+			font-weight: bold;
+		}
+
+		.tt2 {
+			letter-spacing: 16px;
+			text-indent: 16px;
+		}
+
+		.tt3 {
+			letter-spacing: 7px;
+			text-indent: 7px;
+		}
+
+		.tt5 {
+			font-size: 21px !important;
+			line-height: 46px;
+		}
+
+		.Set1 {
+			color: #2E2EFE;
+			padding-left: 110px !important;
+		}
+
+		.Set1 span {
+			font-size: 13.5px;
+		}
+
+		.Empty {
+			display: inline-block;
+			margin: 0 !important;
+			width: 27px !important;
+		}
+
+		.name {
+			display: inline-block;
+			font-weight: bold;
+			padding: 0 !important;
+		}
+	</style>
 </head>
+
 <body>
-<div class="container overflow-hidden artworks">
-	<div class="row">	
-		<template class="artobj" v-for="(art, index) in ARTList" >
-			<!-- 作品資料排版區 >>> -->		
-			<div class="col-6 artworksitem" v-for="(artworks, index) in art.ArtWorkList" />
-				<div class="p-3 border artworksarea">
-					<div class="PaintMedia">{{art.ArtType}}</div>
-					<div class="ClassName">{{ClassName}}</div>
+	<!-- App 內建瀏覽器引導提示（一般瀏覽器與列印時皆不顯示） -->
+	<div id="inapp-browser-tip">
+		<span>目前為 App 內建瀏覽器，建議點選選單「在預設瀏覽器開啟（Safari / Chrome）」以正常瀏覽與列印。</span>
+		<div class="d-flex gap-2">
+			<button type="button" class="btn btn-warning btn-sm" onclick="copyPageUrl()">複製網址</button>
+			<button type="button" class="btn btn-outline-secondary btn-sm"
+				onclick="this.closest('#inapp-browser-tip').style.display='none'">關閉</button>
+		</div>
+	</div>
+	<div class="artworks">
+		<!-- 上方預覽與列印工具列（列印時隱藏） -->
+		<div class="print-toolbar">
+			<div>作品名牌預覽：共 {{ totalWorks }} 件作品 ＋ {{ Empty }} 格空白 ＝ 共 {{ pagedItems.length }} 頁（每頁 10 格）</div>
+			<button type="button" class="btn btn-light btn-sm fw-bold" onclick="window.print()">列印 A4</button>
+		</div>
+
+		<!-- 自動每 10 格分一頁 A4 -->
+		<div class="page" v-for="(page, pageIndex) in pagedItems" :key="pageIndex">
+			<div class="artworksitem" v-for="(item, itemIndex) in page" :key="itemIndex">
+				<div class="artworksarea">
+					<div class="CardHeader">
+						<div class="ClassName">{{ ClassName }}</div>
+						<div class="PaintMedia">{{ item.ArtType }}</div>
+					</div>
 					<div class="TtArea">
-						<div v-bind:class="['tt', artworks.Title.length==2 ? 'tt2' : '', artworks.Title.length==3 ? 'tt3' : '', 
-							artworks.Title.length&lt;=7 ? '' : 'tt1', artworks.Title.length&gt;=10 ? 'tt5' : '']">{{artworks.Title}}</div>
-						<div class="Set1"><span>作<div class="Empty"></div>者：</span><div class="name">{{artworks.painter}}</div></div>
-						<div class="adviser Set1"><span>指導老師：</span><div class="name">陳美君</div></div>
+						<div v-if="!item.isEmpty" v-bind:class="['tt', item.Title.length==2 ? 'tt2' : '', item.Title.length==3 ? 'tt3' : '', 
+						item.Title.length<=7 ? '' : 'tt1', item.Title.length>=10 ? 'tt5' : '']">{{ item.Title }}</div>
+						<div v-else class="tt"></div>
+						<div class="Set1"><span>作<span class="Empty"></span>者：</span>
+							<div class="name">{{ item.painter }}</div>
+						</div>
+						<div class="adviser Set1"><span>指導老師：</span>
+							<div class="name">陳美君</div>
+						</div>
 					</div>
 				</div>
 			</div>
-			<!-- 作品資料排版區 <<< -->
-		</template>
-		<!-- 新增空白用 >>> -->
-		<div class="col-6 artworksitem" v-for="(artworks, index) in Empty">
-			<div class="p-3 border artworksarea">
-				<div class="PaintMedia"></div>
-				<div class="ClassName">{{ClassName}}</div>
-				<div class="TtArea">
-					<div class="tt"></div>
-					<div class="Set1"><span>作<div class="Empty"></div>者：</span><div class="name"></div></div>
-					<div class="adviser Set1"><span>指導老師：</span><div class="name">陳美君</div></div>
-				</div>
-			</div>
 		</div>
-		<!-- 新增空白用 <<< -->
 	</div>
-</div>
-<script>
-const artworks = Vue.createApp({
-	data: () => {
-		return {
-			ClassName: '素描與繪畫',
-			ARTList:[
-				{ 
-					ArtType: '油性粉彩', 
-					ArtWorkList: [
-{ painter: '繆志煜', Title: '瓷韻流芳' },
-{ painter: '繆志煜', Title: '光與海的居所' },
-{ painter: '繆志煜', Title: '秋水浮金 / 丹楓映金樺' },
-{ painter: '袁汶櫻', Title: '葵影清華' },
-{ painter: '黃玉霞', Title: '楓紅忘憂' },
-{ painter: '吳淑暖', Title: '藍灣悠居' },
-{ painter: '張淑芬', Title: '秋盡，路未明' },
-{ painter: '陳美麗', Title: '秋色相逢' },
-{ painter: '陳美麗', Title: '花影海居' },
-					]
+	<script>
+		const artworks = Vue.createApp({
+			data: () => {
+				return {
+					ClassName: '素描與繪畫',
+					ARTList: [
+						{
+							ArtType: '油性粉彩',
+							ArtWorkList: [
+								{ painter: '繆志煜', Title: '瓷韻流芳' },
+								{ painter: '繆志煜', Title: '光與海的居所' },
+								{ painter: '繆志煜', Title: '秋水浮金 / 丹楓映金樺' },
+								{ painter: '袁汶櫻', Title: '葵影清華' },
+								{ painter: '黃玉霞', Title: '楓紅忘憂' },
+								{ painter: '吳淑暖', Title: '藍灣悠居' },
+								{ painter: '張淑芬', Title: '秋盡，路未明' },
+								{ painter: '陳美麗', Title: '秋色相逢' },
+								{ painter: '陳美麗', Title: '花影海居' },
+								{ painter: '郭俐伶', Title: '秋光引路' },
+							]
+						},
+						{
+							ArtType: '油畫',
+							ArtWorkList: [
+								{ painter: '陳主建', Title: '秋徑通優' },
+								{ painter: '陳主建', Title: '楓黃相映' },
+								{ painter: '徐上娥', Title: '嗨！早安' },
+								{ painter: '徐上娥', Title: '秋之吟頌' },
+								{ painter: '陳淑女', Title: '籬畔紅果' },
+								{ painter: '陳淑女', Title: '雙色秋韻' },
+							]
+						},
+						{
+							ArtType: '素描',
+							ArtWorkList: [
+								{ painter: '陳主建', Title: '桌上靜物' },
+							]
+						},
+						/*{ 
+							ArtType: '色鉛筆', 
+							ArtWorkList: [
+								{ painter: '', Title: '' },
+							]
+						},*/
+					],
+				}
+			},
+			computed: {
+				totalWorks() {
+					return this.ARTList.reduce((sum, item) => sum + item.ArtWorkList.length, 0);
 				},
-				{ 
-					ArtType: '油畫', 
-					ArtWorkList: [
-{ painter: '陳主建', Title: '秋徑通優' },
-{ painter: '陳主建', Title: '楓黃相映' },
-{ painter: '徐上娥', Title: '嗨！早安' },
-{ painter: '徐上娥', Title: '秋之吟頌' },
-{ painter: '陳淑女', Title: '籬畔紅果' },
-{ painter: '陳淑女', Title: '雙色秋韻' },
-					]
+				Empty() {
+					let AddEmpty = 0;
+					AddEmpty = 10 - (this.totalWorks % 10);
+					//if(AddEmpty <= 3) { AddEmpty += 10; }  //空白作品名牌太少時 可多印一張（10張空白名單）
+					return AddEmpty;
 				},
-				{ 
-					ArtType: '素描', 
-					ArtWorkList: [
-{ painter: '陳主建', Title: '桌上靜物' },
-					]
+				// 將所有作品與空白名牌自動每 10 格分成一頁 A4
+				pagedItems() {
+					const PER_PAGE = 10;
+					const allItems = [];
+					this.ARTList.forEach((art) => {
+						art.ArtWorkList.forEach((work) => {
+							allItems.push({
+								ArtType: art.ArtType,
+								painter: work.painter,
+								Title: work.Title,
+								isEmpty: false,
+							});
+						});
+					});
+					for (let i = 0; i < this.Empty; i++) {
+						allItems.push({
+							ArtType: '',
+							painter: '',
+							Title: '',
+							isEmpty: true,
+						});
+					}
+					const pages = [];
+					for (let i = 0; i < allItems.length; i += PER_PAGE) {
+						pages.push(allItems.slice(i, i + PER_PAGE));
+					}
+					return pages;
 				},
-				/*{ 
-					ArtType: '色鉛筆', 
-					ArtWorkList: [
-						{ painter: '', Title: '' },
-					]
-				},*/
-			],
-		}
-	},
-	computed: {
-		Empty() {
-			let AddEmpty = 0, ARTListlength = 0;
-			ARTListlength = this.ARTList.reduce((sum, item) => { return sum + item.ArtWorkList.length; }, 0);
-			AddEmpty = 8 - (ARTListlength % 8);
-			//if(AddEmpty <= 3) { AddEmpty += 8; }  //空白作品名牌太少時 可多印一張（8張空白名單）
-			return AddEmpty;
-		},
-	}
-}).mount('.artworks');
-</script>
+			}
+		}).mount('.artworks');
+	</script>
 </body>
+
 </html>
