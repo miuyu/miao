@@ -23,7 +23,11 @@
                 var origToDataURL = HTMLCanvasElement.prototype.toDataURL;
                 var origToBlob = HTMLCanvasElement.prototype.toBlob;
                 var isProtectedCanvas = function (el) {
-                    return el && el.classList && (el.classList.contains('art-canvas') || el.classList.contains('modal-canvas'));
+                    return el && el.classList && (
+                        el.classList.contains('art-canvas') ||
+                        el.classList.contains('modal-canvas') ||
+                        el.classList.contains('slideshow-canvas')
+                    );
                 };
                 HTMLCanvasElement.prototype.toDataURL = function () {
                     if (isProtectedCanvas(this)) {
@@ -1045,6 +1049,88 @@
             background: rgba(212, 175, 55, 0.08);
         }
 
+        /* === 全螢幕純圖輪播模式 (Slideshow) === */
+        .slideshow-backdrop {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 10050;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .slideshow-backdrop.hide-cursor {
+            cursor: none;
+        }
+
+        .slideshow-canvas {
+            max-width: 100vw;
+            max-height: 100vh;
+            max-height: 100dvh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            opacity: 0;
+            transition: opacity 0.65s ease;
+        }
+
+        .slideshow-canvas.visible {
+            opacity: 1;
+        }
+
+        .slideshow-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 10051;
+            background: transparent;
+        }
+
+        /* 極簡浮動「暫停／退出」控制小按鈕（無操作時自動隱藏） */
+        .slideshow-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10055;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .slideshow-controls.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .slideshow-ctrl-btn {
+            background: rgba(18, 22, 30, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: #f3f4f6;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .slideshow-ctrl-btn:hover {
+            background: rgba(212, 175, 55, 0.25);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold-light);
+        }
+
         /* === 溫馨版權 Toast 提示 === */
         .copyright-toast {
             position: fixed;
@@ -1426,6 +1512,19 @@
                     </svg>
                     {{ viewMode === 'grid' ? '大圖' : '網格' }}
                 </button>
+                <button 
+                    v-if="filteredImages.length > 0"
+                    type="button"
+                    class="view-btn"
+                    :class="{ active: slideshowActive }"
+                    @click="startSlideshow"
+                    title="全螢幕輪播（每 6 秒自動換圖）"
+                >
+                    <svg style="width: 14px; height: 14px; fill: currentColor;" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    播放
+                </button>
             </div>
         </section>
 
@@ -1554,6 +1653,53 @@
             </div>
         </div>
 
+        <!-- === 全螢幕純圖輪播模式（僅顯示畫作與右下角浮水印，無文字資訊，每 6 秒自動換圖） === -->
+        <div
+            v-if="slideshowActive"
+            ref="slideshowOverlay"
+            class="slideshow-backdrop"
+            :class="{ 'hide-cursor': !slideshowControlsVisible }"
+            role="dialog"
+            aria-modal="true"
+            aria-label="全螢幕畫作輪播"
+            @mousemove="revealSlideshowControls"
+            @click="handleSlideshowBackdropClick"
+            @touchstart.passive="revealSlideshowControls"
+        >
+            <canvas
+                id="slideshowCanvas"
+                class="slideshow-canvas"
+                :class="{ visible: slideshowImageVisible }"
+            ></canvas>
+            <div class="slideshow-shield"></div>
+
+            <!-- 極簡「暫停／退出」小按鈕（滑鼠移動或點擊畫面顯示，播放中無操作自動隱藏） -->
+            <div class="slideshow-controls" :class="{ visible: slideshowControlsVisible }" @click.stop>
+                <button
+                    type="button"
+                    class="slideshow-ctrl-btn"
+                    @click="toggleSlideshowPause"
+                    :title="slideshowPaused ? '繼續輪播 (空白鍵)' : '暫停輪播 (空白鍵)'"
+                >
+                    <svg v-if="!slideshowPaused" style="width: 13px; height: 13px; fill: currentColor;" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                    <svg v-else style="width: 13px; height: 13px; fill: currentColor;" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    {{ slideshowPaused ? '繼續' : '暫停' }}
+                </button>
+                <button
+                    type="button"
+                    class="slideshow-ctrl-btn"
+                    @click="stopSlideshow(false)"
+                    title="退出全螢幕輪播 (Esc)"
+                >
+                    ✕ 退出
+                </button>
+            </div>
+        </div>
+
         <!-- 友善防盜版權 Toast 提示 -->
         <div class="copyright-toast" :class="{ show: toastVisible }">
             <svg style="width: 18px; height: 18px; fill: var(--accent-gold);" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
@@ -1596,7 +1742,13 @@
                     botBlockReason: '',
                     humanVerified: false,
                     gateSlideProgress: 0,
-                    gateHandleOffset: 0
+                    gateHandleOffset: 0,
+                    // 全螢幕純圖輪播狀態
+                    slideshowActive: false,
+                    slideshowIndex: 0,
+                    slideshowPaused: false,
+                    slideshowControlsVisible: false,
+                    slideshowImageVisible: false
                 };
             },
             created() {
@@ -1617,6 +1769,10 @@
                 this._gateSliding = false;
                 this._gateStartX = 0;
                 this._gateMaxSlide = 310;
+                this._slideshowTimer = null;
+                this._slideshowCtrlTimer = null;
+                this._slideshowRenderToken = 0;
+                this._slideshowIntervalMs = 6000;
             },
             computed: {
                 // 自動提取 Excel 中所有分類，並統計數量
@@ -1736,6 +1892,12 @@
                 };
                 this._onGateMove = (e) => this.handleGateSlideMove(e);
                 this._onGateEnd = (e) => this.handleGateSlideEnd(e);
+                this._onFullscreenChange = () => {
+                    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+                    if (!fsEl && this.slideshowActive) {
+                        this.stopSlideshow(true);
+                    }
+                };
 
                 window.addEventListener('scroll', this.handleScroll, { passive: true });
                 window.addEventListener('keydown', this.handleKeydown);
@@ -1746,6 +1908,8 @@
                 window.addEventListener('mouseup', this._onGateEnd);
                 window.addEventListener('touchmove', this._onGateMove, { passive: true });
                 window.addEventListener('touchend', this._onGateEnd);
+                document.addEventListener('fullscreenchange', this._onFullscreenChange);
+                document.addEventListener('webkitfullscreenchange', this._onFullscreenChange);
 
                 // 4. 若判斷為正常使用的標準瀏覽器，自動略過「真人參觀驗證」直接載入藝廊；僅在可疑環境下顯示手動驗證面板
                 if (this.isNormalBrowserEnvironment()) {
@@ -1766,9 +1930,15 @@
                     window.removeEventListener('mouseup', this._onGateEnd);
                     window.removeEventListener('touchend', this._onGateEnd);
                 }
+                if (this._onFullscreenChange) {
+                    document.removeEventListener('fullscreenchange', this._onFullscreenChange);
+                    document.removeEventListener('webkitfullscreenchange', this._onFullscreenChange);
+                }
                 if (this._observer) this._observer.disconnect();
                 if (this._domGuardObserver) this._domGuardObserver.disconnect();
                 if (this._toastTimer) clearTimeout(this._toastTimer);
+                if (this._slideshowTimer) clearTimeout(this._slideshowTimer);
+                if (this._slideshowCtrlTimer) clearTimeout(this._slideshowCtrlTimer);
                 document.body.style.overflow = "";
             },
             methods: {
@@ -2562,6 +2732,203 @@
                     this.renderModalCanvas();
                 },
 
+                // === 全螢幕純圖輪播模式（每 6 秒換圖，保留右下角浮水印，無文字資訊） ===
+                startSlideshow() {
+                    if (this.isBotBlocked || !this.humanVerified || this.filteredImages.length === 0) return;
+
+                    if (this.modalIndex !== -1) {
+                        this.closeModal();
+                    }
+
+                    this.slideshowActive = true;
+                    this.slideshowIndex = 0;
+                    this.slideshowPaused = false;
+                    this.slideshowImageVisible = false;
+                    document.body.style.overflow = "hidden";
+
+                    this.$nextTick(() => {
+                        const overlay = this.$refs.slideshowOverlay;
+                        if (overlay) {
+                            const reqFs = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
+                            if (typeof reqFs === 'function') {
+                                try {
+                                    const p = reqFs.call(overlay);
+                                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                                } catch (_) {}
+                            }
+                        }
+
+                        this.revealSlideshowControls();
+                        this.renderSlideshowCanvas();
+                        this.preloadSlideshowNext();
+                    });
+                },
+                stopSlideshow(fromFullscreenExit = false) {
+                    if (this._slideshowTimer) {
+                        clearTimeout(this._slideshowTimer);
+                        this._slideshowTimer = null;
+                    }
+                    if (this._slideshowCtrlTimer) {
+                        clearTimeout(this._slideshowCtrlTimer);
+                        this._slideshowCtrlTimer = null;
+                    }
+                    this._slideshowRenderToken++;
+                    this.slideshowActive = false;
+                    this.slideshowPaused = false;
+                    this.slideshowControlsVisible = false;
+                    this.slideshowImageVisible = false;
+                    document.body.style.overflow = "";
+
+                    if (!fromFullscreenExit) {
+                        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+                        if (fsEl) {
+                            const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+                            if (typeof exitFs === 'function') {
+                                try {
+                                    const p = exitFs.call(document);
+                                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                                } catch (_) {}
+                            }
+                        }
+                    }
+                },
+                toggleSlideshowPause() {
+                    if (!this.slideshowActive) return;
+                    this.slideshowPaused = !this.slideshowPaused;
+                    if (this.slideshowPaused) {
+                        if (this._slideshowTimer) {
+                            clearTimeout(this._slideshowTimer);
+                            this._slideshowTimer = null;
+                        }
+                        if (this._slideshowCtrlTimer) {
+                            clearTimeout(this._slideshowCtrlTimer);
+                            this._slideshowCtrlTimer = null;
+                        }
+                        this.slideshowControlsVisible = true;
+                    } else {
+                        this.revealSlideshowControls();
+                        this.scheduleSlideshowNext();
+                    }
+                },
+                revealSlideshowControls() {
+                    if (!this.slideshowActive) return;
+                    this.slideshowControlsVisible = true;
+                    if (this._slideshowCtrlTimer) {
+                        clearTimeout(this._slideshowCtrlTimer);
+                        this._slideshowCtrlTimer = null;
+                    }
+                    // 播放進行中無操作 2.5 秒後自動隱藏小按鈕，讓畫面維持完全純淨
+                    if (!this.slideshowPaused) {
+                        this._slideshowCtrlTimer = setTimeout(() => {
+                            if (this.slideshowActive && !this.slideshowPaused) {
+                                this.slideshowControlsVisible = false;
+                            }
+                        }, 2500);
+                    }
+                },
+                handleSlideshowBackdropClick() {
+                    if (!this.slideshowActive) return;
+                    this.revealSlideshowControls();
+                },
+                scheduleSlideshowNext() {
+                    if (this._slideshowTimer) {
+                        clearTimeout(this._slideshowTimer);
+                        this._slideshowTimer = null;
+                    }
+                    if (!this.slideshowActive || this.slideshowPaused || this.filteredImages.length <= 1) return;
+
+                    this._slideshowTimer = setTimeout(() => {
+                        this.nextSlideshowSlide();
+                    }, this._slideshowIntervalMs);
+                },
+                nextSlideshowSlide() {
+                    if (!this.slideshowActive || this.filteredImages.length === 0) return;
+                    this.slideshowIndex = (this.slideshowIndex + 1) % this.filteredImages.length;
+                    this.renderSlideshowCanvas();
+                    this.preloadSlideshowNext();
+                },
+                preloadSlideshowNext() {
+                    const total = this.filteredImages.length;
+                    if (total <= 1) return;
+                    const nextItem = this.filteredImages[(this.slideshowIndex + 1) % total];
+                    if (nextItem && !this._imageCache[nextItem._id]) {
+                        this.loadImageSmart(nextItem, false).catch(() => {});
+                    }
+                },
+                drawSlideshowImage(image) {
+                    const canvas = document.getElementById("slideshowCanvas");
+                    if (!canvas || !image) return false;
+                    const ctx = canvas.getContext("2d");
+                    if (!ctx) return false;
+
+                    const MAX_SLIDE_SIDE = 2400;
+                    let targetW = image.naturalWidth || image.width;
+                    let targetH = image.naturalHeight || image.height;
+                    if (!targetW || !targetH) return false;
+
+                    const maxSide = Math.max(targetW, targetH);
+                    if (maxSide > MAX_SLIDE_SIDE) {
+                        const ratio = MAX_SLIDE_SIDE / maxSide;
+                        targetW = Math.max(1, Math.round(targetW * ratio));
+                        targetH = Math.max(1, Math.round(targetH * ratio));
+                    }
+
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+
+                    ctx.clearRect(0, 0, targetW, targetH);
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = "high";
+                    ctx.drawImage(image, 0, 0, targetW, targetH);
+
+                    // 保留右下角 © MIAO Gallery 浮水印
+                    this.drawWatermark(ctx, targetW, targetH, true);
+                    return true;
+                },
+                renderSlideshowCanvas() {
+                    const list = this.filteredImages;
+                    if (!this.slideshowActive || list.length === 0) return;
+                    const item = list[this.slideshowIndex % list.length];
+                    if (!item) return;
+
+                    const token = ++this._slideshowRenderToken;
+
+                    const paintAndSchedule = (image) => {
+                        if (!this.slideshowActive || token !== this._slideshowRenderToken) return;
+                        this.slideshowImageVisible = false;
+                        window.requestAnimationFrame(() => {
+                            if (!this.slideshowActive || token !== this._slideshowRenderToken) return;
+                            if (this.drawSlideshowImage(image)) {
+                                window.requestAnimationFrame(() => {
+                                    if (this.slideshowActive && token === this._slideshowRenderToken) {
+                                        this.slideshowImageVisible = true;
+                                    }
+                                });
+                            }
+                            this.scheduleSlideshowNext();
+                        });
+                    };
+
+                    if (this._imageCache[item._id]) {
+                        paintAndSchedule(this._imageCache[item._id]);
+                        return;
+                    }
+
+                    this.loadImageSmart(item, true)
+                        .then((image) => {
+                            paintAndSchedule(image);
+                        })
+                        .catch(() => {
+                            if (!this.slideshowActive || token !== this._slideshowRenderToken) return;
+                            // 若單張載入失敗且仍有其他作品，短暫延遲後自動跳下一張避免停住
+                            if (this.filteredImages.length > 1 && !this.slideshowPaused) {
+                                this._slideshowTimer = setTimeout(() => {
+                                    this.nextSlideshowSlide();
+                                }, 1500);
+                            }
+                        });
+                },
+
                 // === 友善防盜與版權提醒 ===
                 triggerCopyrightToast() {
                     this.toastVisible = true;
@@ -2582,6 +2949,16 @@
                     ) {
                         e.preventDefault();
                         this.triggerCopyrightToast();
+                        return;
+                    }
+
+                    if (this.slideshowActive) {
+                        if (e.key === "Escape") {
+                            this.stopSlideshow(false);
+                        } else if (e.key === " ") {
+                            e.preventDefault();
+                            this.toggleSlideshowPause();
+                        }
                         return;
                     }
 
