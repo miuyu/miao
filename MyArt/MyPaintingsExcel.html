@@ -408,19 +408,20 @@
             background: rgba(212, 175, 55, 0.1);
         }
 
-        /* === 畫作網格 (Gallery Grid) === */
+        /* === 畫作純 CSS 多欄瀑布流 (CSS Columns Masonry) === */
         .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-            gap: 32px;
+            display: block;
+            column-width: 310px;
+            column-gap: 28px;
+            padding-top: 6px;
         }
 
         .gallery-grid.view-large {
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
-            gap: 40px;
+            column-width: 520px;
+            column-gap: 36px;
         }
 
-        /* 畫作卡片（移除被不透明內容遮擋的重複 backdrop-filter，大幅提升行動端捲動 FPS） */
+        /* 畫作卡片（純 CSS 多欄防斷裂設定，依原圖比例自然呈現不同高度） */
         .art-card {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
@@ -431,22 +432,31 @@
                         border-color 0.35s ease,
                         box-shadow 0.35s ease,
                         background-color 0.35s ease;
-            display: flex;
-            flex-direction: column;
+            display: inline-block;
+            width: 100%;
+            margin-bottom: 28px;
+            break-inside: avoid;
+            -webkit-column-break-inside: avoid;
+            page-break-inside: avoid;
             position: relative;
             cursor: pointer;
             outline: none;
+            vertical-align: top;
+        }
+
+        .gallery-grid.view-large .art-card {
+            margin-bottom: 36px;
         }
 
         .art-card:hover,
         .art-card:focus-visible {
-            transform: translateY(-8px);
+            transform: translateY(-4px);
             border-color: var(--border-hover);
             box-shadow: var(--shadow-card-hover);
             background: var(--bg-card-hover);
         }
 
-        /* 畫作相框與 Canvas 容器 */
+        /* 畫作相框與 Canvas 容器（載入完成後自動解除最小高度，貼合畫作真實比例不留黑邊） */
         .canvas-frame {
             position: relative;
             width: 100%;
@@ -455,7 +465,11 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            min-height: 260px;
+            min-height: 220px;
+        }
+
+        .canvas-frame.loaded {
+            min-height: 0;
         }
 
         /* 防盜遮罩層：阻止另存圖片與直接拖曳 */
@@ -467,13 +481,11 @@
             cursor: pointer;
         }
 
-        /* 畫作 Canvas */
+        /* 畫作 Canvas（依原圖比例自然展開，展現瀑布流錯落高度） */
         .art-canvas {
             display: block;
             width: 100%;
             height: auto;
-            max-height: 480px;
-            object-fit: contain;
             transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1), opacity 0.4s ease;
             opacity: 0;
             transform: scale(0.98);
@@ -1199,7 +1211,8 @@
 
         /* === 空狀態 (Empty State) === */
         .empty-state {
-            grid-column: 1 / -1;
+            column-span: all;
+            -webkit-column-span: all;
             text-align: center;
             padding: 80px 20px;
             background: rgba(18, 22, 30, 0.5);
@@ -1287,7 +1300,16 @@
         /* 響應式微調 */
         @media (max-width: 768px) {
             .container { padding: 18px 14px 60px 14px; }
-            .gallery-grid { grid-template-columns: 1fr; gap: 20px; }
+            .gallery-grid,
+            .gallery-grid.view-large {
+                column-count: 1;
+                column-width: auto;
+                column-gap: 0;
+            }
+            .art-card,
+            .gallery-grid.view-large .art-card {
+                margin-bottom: 20px;
+            }
             
             /* 工具列在手機版微調緊湊高度與間距 */
             .toolbar-wrapper { 
@@ -1556,8 +1578,8 @@
                 @keydown.enter.prevent="openModal(index)"
                 @keydown.space.prevent="openModal(index)"
             >
-                <!-- 相框與 Canvas 容器 (掛載 lazy 觸發器) -->
-                <div class="canvas-frame lazy-trigger" :data-index="img._id">
+                <!-- 相框與 Canvas 容器 (掛載 lazy 觸發器，載入完成後移除最小高度貼合原圖比例) -->
+                <div class="canvas-frame lazy-trigger" :class="{ loaded: renderedMap[img._id] }" :data-index="img._id">
                     <!-- 序號角標 -->
                     <div class="index-badge">#{{ String(index + 1).padStart(2, '0') }}</div>
 
