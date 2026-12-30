@@ -1501,6 +1501,19 @@
                 </div>
                 <button 
                     type="button"
+                    class="view-btn"
+                    :class="{ active: sortOrder === 'desc' }"
+                    @click="toggleSortOrder"
+                    :title="sortOrder === 'desc' ? '目前：遞減排序（點擊切換為遞增）' : '目前：遞增排序（點擊切換為遞減）'"
+                >
+                    <svg style="width: 14px; height: 14px; fill: currentColor;" viewBox="0 0 24 24">
+                        <path v-if="sortOrder === 'desc'" d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/>
+                        <path v-else d="M3 6h6v2H3V6zm0 12v-2h18v2H3zm0-7h12v2H3v-2z"/>
+                    </svg>
+                    {{ sortOrder === 'desc' ? '遞減 ↓' : '遞增 ↑' }}
+                </button>
+                <button 
+                    type="button"
                     class="view-btn" 
                     :class="{ active: viewMode === 'large' }" 
                     @click="toggleViewMode"
@@ -1724,6 +1737,7 @@
                     searchQuery: '',
                     selectedCategory: 'all',
                     selectedMedia: 'all',
+                    sortOrder: 'desc', // 'desc' (預設遞減：Excel 由後往前) | 'asc' (遞增：Excel 由前往後)
                     viewMode: 'grid', // 'grid' | 'large'
                     loadError: false,
                     renderedMap: {}, // 紀錄已繪製完成的 Canvas ID
@@ -1838,7 +1852,13 @@
                         });
                     }
 
-                    return list;
+                    // 依 Excel 列順序進行遞減（預設）或遞增排序（使用 slice 避免異動凍結陣列）
+                    const sorted = list.slice();
+                    if (this.sortOrder === 'desc') {
+                        sorted.reverse();
+                    }
+
+                    return sorted;
                 },
                 // 當前燈箱展示的作品物件
                 currentModalItem() {
@@ -2988,6 +3008,11 @@
                 // 切換版面模式
                 toggleViewMode() {
                     this.viewMode = this.viewMode === 'grid' ? 'large' : 'grid';
+                },
+
+                // 切換作品排序方向（預設遞減 desc <-> 遞增 asc）
+                toggleSortOrder() {
+                    this.sortOrder = this.sortOrder === 'desc' ? 'asc' : 'desc';
                 },
 
                 // 重設搜尋
